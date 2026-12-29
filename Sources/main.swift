@@ -64,7 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func clicked() {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseDown || event?.modifierFlags.contains(.control) == true {
-            showMenu()
+            // 押した処理の途中で出すと、閉じたあとの最初の Esc やクリックが効かなくなる。
+            // DispatchQueue.main に積むと、メニューが開いている間ほかの処理が止まるので使わない
+            perform(#selector(showMenu), with: nil, afterDelay: 0)
         } else {
             togglePanel()
         }
@@ -106,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - 右クリック
 
-    private func showMenu() {
+    @objc private func showMenu() {
         panel.close()
         let menu = NSMenu()
         let login = NSMenuItem(title: L.launchAtLogin, action: #selector(toggleLogin), keyEquivalent: "")
