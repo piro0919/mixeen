@@ -15,8 +15,9 @@ Mixeen only turns apps down; it never makes one louder than it was.
 
 ## Build
 
-Apple Silicon, macOS 14.2 or later. Xcode is not required: the Swift that ships
-with the Command Line Tools is enough.
+There is no download yet, so build it yourself. Mixeen runs on Apple Silicon with
+macOS 14.2 or later, but building it needs the macOS 27 SDK. Xcode is not
+required: the Command Line Tools for macOS 27 are enough.
 
 ```bash
 ./build.sh
@@ -36,6 +37,9 @@ Security → Screen & System Audio Recording.
 
 If Mixeen quits or crashes, every app goes back to its own volume.
 
+Mixeen checks the permission again only when you open the list. If you withdraw
+it, quit Mixeen as well.
+
 ## Right-click menu
 
 Launch at Login, and Quit.
@@ -48,6 +52,11 @@ Launch at Login, and Quit.
   few milliseconds as Mixeen takes over
 - On an output with more than two channels that is part of a Multi-Output Device,
   an app you turn down is mixed to stereo
+
+- An app that sends different sound to two devices at once, such as DJ software
+  with a separate cue output, has both mixed together while it is turned down
+- It has only been used on macOS 27 so far. Bluetooth headphones and turning down
+  an app during a call are untested
 
 ## Checking it
 
