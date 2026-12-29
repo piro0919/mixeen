@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Mixeen — Volume for your Mac, app by app",
+    "description": "A Mac menu bar app that sets the volume of each app that is making sound. One slider per app. Free and open source."
+  },
+  "nav": {
+    "source": "GitHub",
+    "download": "Download"
+  },
+  "hero": {
+    "before": "Volume, ",
+    "mark": "app by app",
+    "after": ".",
+    "lead": "Mixeen lists the apps making sound right now in your menu bar, with one slider each. Turn the music down and leave the call where it is.",
+    "download": "Download for Mac",
+    "requirement": "Free and open source. macOS 14.2 or later, Apple silicon.",
+    "shot": "The Mixeen list: Zoom at full volume, Music at half, Safari lower, and Podcasts dimmed because it is paused",
+    "clock": "9:41"
+  },
+  "features": [
+    {
+      "title": "Only what is playing",
+      "body": "Silent apps are not listed, so the list stays short."
+    },
+    {
+      "title": "Volumes stick",
+      "body": "Turn an app down once, and it starts at that volume next time."
+    },
+    {
+      "title": "Paused apps stay five minutes",
+      "body": "They are dimmed, and you can still adjust them."
+    },
+    {
+      "title": "Full volume means untouched",
+      "body": "Mixeen only handles the sound of apps you turn down."
+    },
+    {
+      "title": "Quit, and it is all back",
+      "body": "Every app returns to its own volume when Mixeen quits."
+    },
+    {
+      "title": "Looks at home on a Mac",
+      "body": "Thin sliders, matched to Sound in Control Center."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mute? An equalizer?",
+      "a": "Each app has a mute button, and unmuting brings back the volume it had. There is no equalizer."
+    },
+    {
+      "q": "Can it make an app louder?",
+      "a": "No, Mixeen only turns apps down. To make one stand out, turn the others down."
+    },
+    {
+      "q": "Why does it ask to record audio?",
+      "a": "To take the sound of an app you turned down and play it back quieter. macOS calls that permission System Audio Recording. Nothing is saved or sent anywhere."
+    },
+    {
+      "q": "It will not open the first time?",
+      "a": "The app is signed with a personal certificate, so macOS blocks the first launch. Open System Settings › Privacy & Security and click Open Anyway. You only do this once."
+    },
+    {
+      "q": "Which Macs does it run on?",
+      "a": "Macs with Apple silicon, on macOS 14.2 or later. It has been tested on macOS 27."
+    }
+  ],
+  "cta": {
+    "title": "Keep the sound you want. Turn down the rest.",
+    "download": "Download for Mac"
+  },
+  "footer": {
+    "releases": "Release notes",
+    "privacy": "Privacy"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 30, 2026",
+    "intro": "Mixeen changes the volume of each app. There is no Mixeen server, no usage tracking in the app and no account.",
+    "sections": [
+      {
+        "title": "Sound",
+        "body": "Mixeen receives the sound of the apps you turn down or mute from macOS, makes it quieter, and plays it on the output that app is using. The sound is not saved and does not leave your Mac. Mixeen does not receive the sound of any other app."
+      },
+      {
+        "title": "What is saved on your Mac",
+        "body": "The volumes of the apps you turned down, the apps you muted and the language you chose, in Mixeen’s preferences file on this Mac."
+      },
+      {
+        "title": "Update checks",
+        "body": "Mixeen looks for a new version once at launch, and when you click Check for updates in its settings. It downloads a small file from GitHub Releases, so GitHub receives an ordinary request, IP address included."
+      },
+      {
+        "title": "This website",
+        "body": "This site uses Vercel Web Analytics to count visits, without cookies. Information such as the page viewed, the referrer, the country and the type of browser is sent to Vercel. Separately, the site stores one cookie to remember your language."
+      },
+      {
+        "title": "You can check this",
+        "body": "Mixeen is open source under the MIT License, so everything here can be checked against the source code. If something looks wrong, please open an issue on GitHub."
+      },
+      {
+        "title": "Changes",
+        "body": "If Mixeen starts handling data differently, this page will be updated before that version is released."
+      }
+    ],
+    "back": "Back to Mixeen"
+  }
+}

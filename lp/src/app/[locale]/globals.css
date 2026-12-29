@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* 色はアイコンから取る。地はアイコンの背景、赤・黄・緑は3本のつまみ */
+@theme {
+  --color-cream: #fff3e0;
+  --color-peach: #ffe2c2;
+  --color-ink: #2e1f14;
+  --color-ink-2: #6b5646;
+  --color-berry: #e8202f;
+  --color-banana: #ffc526;
+  --color-kiwi: #2f9e1c;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", "Noto Sans JP", sans-serif;
+  --font-round: var(--font-display), "Hiragino Maru Gothic ProN", sans-serif;
+}
+
+html {
+  background: var(--color-cream);
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* 日本語の見出しと文を、語の途中で折り返さない */
+:lang(ja) :is(h1, h2, h3, p, dd) {
+  word-break: auto-phrase;
+}
+
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* 書体が届く前の代わりの字も太くする */
+.font-round {
+  font-weight: 800;
+}
