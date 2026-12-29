@@ -69,8 +69,9 @@ final class MasterControl {
 
     func setVolume(_ volume: Double) {
         guard let output else { return }
-        if output.current.isMuted == true { output.setMuted(false) }
+        // 先に解除すると、元の音量が一瞬鳴る
         output.setVolume(volume)
+        if output.current.isMuted == true { output.setMuted(false) }
     }
 
     func setMuted(_ muted: Bool) {
