@@ -8,7 +8,7 @@ export function Scene() {
   const locale = useLocale();
 
   return (
-    <div className="relative h-[430px] overflow-hidden rounded-[28px] shadow-[0_30px_70px_-30px_rgb(140_60_10/0.55)] sm:h-[500px] sm:rounded-[40px]">
+    <div className="relative h-[480px] overflow-hidden rounded-[28px] shadow-[0_30px_70px_-30px_rgb(140_60_10/0.55)] sm:h-[500px] sm:rounded-[40px]">
       <Wallpaper />
       <div className="absolute inset-x-0 top-0 flex h-10 items-center justify-end gap-4 bg-white/15 px-5 text-white sm:px-7">
         <span className="-mx-1.5 rounded-full bg-white/30 px-2.5 py-1">
@@ -21,7 +21,7 @@ export function Scene() {
       <Image
         alt={t("shot")}
         className="absolute top-[52px] right-4 w-[min(320px,calc(100%-32px))] drop-shadow-[0_18px_30px_rgb(60_10_0/0.45)] sm:right-8 lg:right-[139px] lg:w-[430px]"
-        height={404}
+        height={496}
         priority
         src={`/panel-${locale}.png`}
         unoptimized

@@ -14,7 +14,7 @@
     "lead": "Mixeen lists the apps making sound right now in your menu bar, with one slider each. Turn the music down and leave the call where it is.",
     "download": "Download for Mac",
     "requirement": "Free and open source. macOS 14.2 or later, Apple silicon.",
-    "shot": "The Mixeen list: Zoom at full volume, Music at half, Safari lower, and Podcasts dimmed because it is paused",
+    "shot": "The Mixeen list: the volume of the whole Mac on top, then Zoom at full volume, Music at half, Safari lower, and Podcasts dimmed because it is paused",
     "clock": "9:41"
   },
   "features": [
@@ -50,7 +50,7 @@
     },
     {
       "q": "Can it make an app louder?",
-      "a": "No, Mixeen only turns apps down. To make one stand out, turn the others down."
+      "a": "No, apps can only be turned down. To make one stand out, turn the others down, then turn the whole Mac up with the top row."
     },
     {
       "q": "Why does it ask to record audio?",

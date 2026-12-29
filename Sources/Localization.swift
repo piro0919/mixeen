@@ -38,6 +38,7 @@ enum L {
             "Allow Mixeen under “Screen & System Audio Recording” in System Settings.")
     }
 
+    static var wholeMac: String { t("Mac 全体", "Mac") }
     static func mute(_ app: String) -> String { t("\(app) をミュート", "Mute \(app)") }
     static func unmute(_ app: String) -> String { t("\(app) のミュートを解除", "Unmute \(app)") }
 

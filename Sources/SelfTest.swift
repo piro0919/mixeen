@@ -20,6 +20,12 @@ enum SelfTest {
                 "右へ動かすほど必ず大きい")
         }
 
+        // Mac 全体の音量
+        do {
+            check(Master().position == 1, "音量を持たない出力先は、つまみを最大に置く")
+            check(Master(volume: 0, isMuted: nil).position == 0, "0 は 0 のまま")
+        }
+
         // 補助プロセスのまとめ方
         do {
             func app(_ path: String) -> String? { AudioProcesses.outermostApp(in: path) }

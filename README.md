@@ -2,9 +2,10 @@
 
 # Mixeen
 
-A tiny macOS menu bar app that sets the volume of each app separately. Click the
-icon and the apps that are making sound right now are listed, one row each: an
-icon, a name, a slider and a mute button. That is all there is.
+A tiny macOS menu bar app that sets the volume of each app separately, and of the
+whole Mac. Click the icon and the Mac comes first, then the apps that are making
+sound right now, one row each: an icon, a name, a slider and a mute button. That
+is all there is.
 
 - Only apps that are playing are listed. An app that stops stays in the list,
   dimmed, for five minutes, so you can still adjust something you paused
@@ -13,8 +14,12 @@ icon, a name, a slider and a mute button. That is all there is.
 - An app left at full volume is not touched at all. Mixeen only handles the
   sound of the apps you turn down or mute
 
-There is no master volume, no output switching and no equalizer.
-Mixeen only turns apps down; it never makes one louder than it was.
+The top row is the volume of the whole Mac, the same one the volume keys change.
+On an output that has no volume of its own, such as a Multi-Output Device, that
+row is dimmed and cannot be moved.
+
+There is no output switching and no equalizer.
+The app rows only turn apps down; they never make one louder than it was.
 
 ## Install
 

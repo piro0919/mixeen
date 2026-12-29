@@ -38,6 +38,26 @@ enum HAL {
         }
     }
 
+    static func isSettable(
+        _ object: AudioObjectID, _ selector: AudioObjectPropertySelector,
+        _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
+    ) -> Bool {
+        var address = address(selector, scope)
+        var settable: DarwinBoolean = false
+        return AudioObjectIsPropertySettable(object, &address, &settable) == noErr && settable.boolValue
+    }
+
+    @discardableResult
+    static func set<T: BitwiseCopyable>(
+        _ object: AudioObjectID, _ selector: AudioObjectPropertySelector,
+        _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal, to value: T
+    ) -> Bool {
+        var address = address(selector, scope)
+        return withUnsafePointer(to: value) {
+            AudioObjectSetPropertyData(object, &address, 0, nil, UInt32(MemoryLayout<T>.size), $0) == noErr
+        }
+    }
+
     static func ids(
         _ object: AudioObjectID, _ selector: AudioObjectPropertySelector,
         _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal

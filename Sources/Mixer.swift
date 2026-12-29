@@ -12,21 +12,28 @@ final class Mixer: ObservableObject {
         }
     }
     @Published private(set) var permission = Permission.status
+    @Published private(set) var master = Master()
 
     private let settings = Settings()
     private var engine: Engine!
+    private var masterControl: MasterControl!
     private var expiry: Timer?
 
     private let isDemo: Bool
 
     /// `demo` は見た目を確かめるとき。並べる .app のパスで、頭に `-` を付けると止まった行、
-    /// `@` を付けるとミュート中の行になる
+    /// `@` を付けるとミュート中の行になる。`fixed` を足すと、音量を変えられない出力先の見た目になる
     init(demo: [String]? = nil) {
         isDemo = demo != nil
         engine = Engine(gains: settings.levels.mapValues(Volume.gain)) { [weak self] playing in
             self?.playingChanged(playing)
         }
+        masterControl = MasterControl { [weak self] master in
+            // 自分で動かしたぶんも知らせが来る。同じ値で描き直さない
+            if self?.master != master { self?.master = master }
+        }
         if let demo {
+            master = demo.contains("fixed") ? Master() : Master(volume: 0.6, isMuted: false)
             permission = demo.first == "denied" ? .denied : .granted
             let apps = demo.filter { $0.hasSuffix(".app") }.map {
                 (AppIdentity(path: String($0.drop { "-@".contains($0) })), $0.hasPrefix("-"), $0.hasPrefix("@"))
@@ -42,6 +49,7 @@ final class Mixer: ObservableObject {
 
     func start() {
         if isDemo { return }
+        masterControl.start()
         engine.start()
         if permission == .granted {
             engine.setAllowed(true)
@@ -61,6 +69,16 @@ final class Mixer: ObservableObject {
         guard !isDemo, status != permission else { return }
         permission = status
         engine.setAllowed(status == .granted)
+    }
+
+    func setMasterVolume(_ volume: Double) {
+        master = Master(volume: volume, isMuted: master.isMuted.map { _ in false })
+        if !isDemo { masterControl.setVolume(volume) }
+    }
+
+    func setMasterMuted(_ muted: Bool) {
+        master.isMuted = muted
+        if !isDemo { masterControl.setMuted(muted) }
     }
 
     func setVolume(_ volume: Double, for app: String) {
