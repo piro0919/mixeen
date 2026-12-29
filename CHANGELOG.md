@@ -4,7 +4,7 @@ Notable changes to Mixeen. `release.sh` publishes the section for the version be
 its release notes, and stops if that section is missing or empty — so before releasing, rename
 `Unreleased` to `[x.y.z] - YYYY-MM-DD` and commit.
 
-## Unreleased
+## [0.2.0] - 2026-12-30
 
 - The volume of the whole Mac is the top row of the list, with its own mute button. It is the same
   volume the keyboard and Control Center change, and it is there even when no app is playing
