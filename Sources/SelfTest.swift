@@ -51,6 +51,8 @@ enum SelfTest {
             check(rows.items.map(\.id) == ["a", "b"] && !rows.items[0].isPlaying, "止まっても並びは変わらず残る")
             rows.setVolume(0.5, for: "a")
             check(rows.items[0].volume == 0.5, "止まっていても音量を変えられる")
+            rows.setMuted(true, for: "a")
+            check(rows.items[0].isMuted && rows.items[0].volume == 0.5, "ミュートしてもつまみの位置は残る")
             check(rows.nextExpiry == at(310), "止まってから5分後に消える")
             rows.update(playing: [], now: at(100)) { _ in 1 }
             check(rows.nextExpiry == at(310), "ほかのアプリが止まっても、先に止まったほうの時刻は延びない")
@@ -76,6 +78,29 @@ enum SelfTest {
             check(reopened.volume(for: "a") == 0.25 && reopened.volume(for: "b") == 0, "下げた音量を覚える。0 も覚える")
             settings.setVolume(1, for: "a")
             check(settings.volumes.keys.sorted() == ["b"], "100 に戻したら記録を消す")
+            settings.setVolume(0.25, for: "a")
+            settings.setMuted(true, for: "a")
+            settings.setMuted(true, for: "c")
+            check(reopened.isMuted("a") && !reopened.isMuted("b"), "ミュートを覚える")
+            check(reopened.levels == ["a": 0, "b": 0, "c": 0], "ミュート中は 0 で鳴らす。100 のアプリも含む")
+            settings.setMuted(false, for: "a")
+            settings.setMuted(false, for: "c")
+            check(settings.level(for: "a") == 0.25 && settings.level(for: "c") == 1, "解除すると元の音量に戻る")
+            UserDefaults.standard.removePersistentDomain(forName: name)
+        }
+
+        // 言語
+        do {
+            check(Language.resolve(.system, preferred: "ja-JP") == .ja, "日本語の環境では日本語")
+            check(Language.resolve(.system, preferred: "fr-FR") == .en, "ほかの言語の環境では英語")
+            check(Language.resolve(.system, preferred: nil) == .en, "環境の言語が取れなければ英語")
+            check(Language.resolve(.en, preferred: "ja-JP") == .en, "選んだ言語が環境より優先")
+            let name = "io.kkweb.mixeen.selftest"
+            UserDefaults.standard.removePersistentDomain(forName: name)
+            let settings = Settings(defaults: UserDefaults(suiteName: name)!)
+            check(settings.language == .system, "選んでいなければシステムに従う")
+            settings.language = .ja
+            check(Settings(defaults: UserDefaults(suiteName: name)!).language == .ja, "選んだ言語を覚える")
             UserDefaults.standard.removePersistentDomain(forName: name)
         }
 

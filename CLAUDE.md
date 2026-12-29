@@ -22,7 +22,7 @@ Mixeen needs the system audio recording permission, and an ad hoc signature lose
 
 ## Keep it small
 
-The list shows an icon, a name and a slider per app. Do not add mute buttons, a master volume,
+The list shows an icon, a name, a slider and a mute button per app. Do not add a master volume,
 output switching, meters or an equalizer.
 
 ## Checking a change

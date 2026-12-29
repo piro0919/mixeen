@@ -6,6 +6,8 @@ struct Row: Identifiable, Equatable {
     let app: AppIdentity
     /// つまみの位置。0〜1
     var volume: Double
+    /// ミュート中もつまみの位置は変えない。解除したときに戻す先になる
+    var isMuted = false
     /// 音が止まった時刻。鳴っていれば nil
     var stoppedAt: Date?
 
@@ -20,7 +22,9 @@ struct Rows: Equatable {
     private(set) var items: [Row] = []
 
     /// 並びは先に鳴ったものから。後から入れ替えると、つまんでいる行が動いてしまう
-    mutating func update(playing: [AppIdentity], now: Date, volume: (String) -> Double) {
+    mutating func update(
+        playing: [AppIdentity], now: Date, volume: (String) -> Double, muted: (String) -> Bool = { _ in false }
+    ) {
         let keys = Set(playing.map(\.key))
         for index in items.indices {
             if keys.contains(items[index].id) {
@@ -30,7 +34,7 @@ struct Rows: Equatable {
             }
         }
         for app in playing where !items.contains(where: { $0.id == app.key }) {
-            items.append(Row(app: app, volume: volume(app.key)))
+            items.append(Row(app: app, volume: volume(app.key), isMuted: muted(app.key)))
         }
         expire(now: now)
     }
@@ -47,5 +51,10 @@ struct Rows: Equatable {
     mutating func setVolume(_ volume: Double, for key: String) {
         guard let index = items.firstIndex(where: { $0.id == key }) else { return }
         items[index].volume = volume
+    }
+
+    mutating func setMuted(_ muted: Bool, for key: String) {
+        guard let index = items.firstIndex(where: { $0.id == key }) else { return }
+        items[index].isMuted = muted
     }
 }

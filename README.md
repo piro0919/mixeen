@@ -1,23 +1,39 @@
+<img src="assets/AppIcon.png" width="128" alt="">
+
 # Mixeen
 
 A tiny macOS menu bar app that sets the volume of each app separately. Click the
 icon and the apps that are making sound right now are listed, one row each: an
-icon, a name and a slider. That is all there is.
+icon, a name, a slider and a mute button. That is all there is.
 
 - Only apps that are playing are listed. An app that stops stays in the list,
   dimmed, for five minutes, so you can still adjust something you paused
 - Volumes are remembered, and apply from the first moment an app plays again
+- Unmuting an app, or moving its slider, brings it back. Mutes are remembered too
 - An app left at full volume is not touched at all. Mixeen only handles the
-  sound of the apps you turn down
+  sound of the apps you turn down or mute
 
-There is no mute button, no master volume, no output switching and no equalizer.
+There is no master volume, no output switching and no equalizer.
 Mixeen only turns apps down; it never makes one louder than it was.
+
+## Install
+
+```bash
+brew install --cask piro0919/tap/mixeen
+```
+
+Or download the DMG from [Releases](https://github.com/piro0919/mixeen/releases/latest)
+and drag Mixeen into Applications. Apple silicon, macOS 14.2 or later.
+
+The first launch is blocked: Mixeen is signed with a self-signed certificate, not
+an Apple Developer ID. Open System Settings → Privacy & Security, scroll to the
+bottom and click Open Anyway. You only do this once.
 
 ## Build
 
-There is no download yet, so build it yourself. Mixeen runs on Apple Silicon with
-macOS 14.2 or later, but building it needs the macOS 27 SDK. Xcode is not
-required: the Command Line Tools for macOS 27 are enough.
+Building needs the macOS 27 SDK. Xcode is not required: the Command Line Tools
+for macOS 27 are enough. Sparkle, used for updates, is fetched into `Vendor/` on
+the first build.
 
 ```bash
 ./build.sh
@@ -40,9 +56,16 @@ If Mixeen quits or crashes, every app goes back to its own volume.
 Mixeen checks the permission again only when you open the list. If you withdraw
 it, quit Mixeen as well.
 
-## Right-click menu
+## Settings
 
-Launch at Login, and Quit.
+Right-click the icon for Settings and Quit. The settings window has launch at
+login, the language (Japanese / English), checking for updates, and the version.
+
+The language follows the system: Japanese on a Japanese Mac, English everywhere
+else.
+
+Mixeen looks for a new version once, when it starts. That is the only time it
+goes online by itself.
 
 ## Good to know
 
@@ -64,8 +87,20 @@ Launch at Login, and Quit.
 ./Mixeen.app/Contents/MacOS/Mixeen --selftest
 ```
 
-`--probe` prints the apps macOS says are using audio, and `Tools/tone` builds
+`--settings` opens the app with its settings window. `--probe` prints the apps macOS says are using audio, and `Tools/tone` builds
 small apps that play a test tone to a chosen device.
+
+The app icon is drawn from `assets/icon-source.png` by `Tools/make-icon.py`.
+
+## Landing page
+
+`lp/` holds the site for <https://mixeen.kkweb.io>: Next.js with next-intl, in
+Japanese and English.
+
+```bash
+pnpm install
+pnpm lp:dev
+```
 
 ## License
 

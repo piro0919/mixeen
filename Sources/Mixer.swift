@@ -19,22 +19,24 @@ final class Mixer: ObservableObject {
 
     private let isDemo: Bool
 
-    /// `demo` は見た目を確かめるとき。並べる .app のパスで、頭に `-` を付けると止まった行になる
+    /// `demo` は見た目を確かめるとき。並べる .app のパスで、頭に `-` を付けると止まった行、
+    /// `@` を付けるとミュート中の行になる
     init(demo: [String]? = nil) {
         isDemo = demo != nil
-        engine = Engine(gains: settings.volumes.mapValues(Volume.gain)) { [weak self] playing in
+        engine = Engine(gains: settings.levels.mapValues(Volume.gain)) { [weak self] playing in
             self?.playingChanged(playing)
         }
         if let demo {
             permission = demo.first == "denied" ? .denied : .granted
             let apps = demo.filter { $0.hasSuffix(".app") }.map {
-                (AppIdentity(path: $0.hasPrefix("-") ? String($0.dropFirst()) : $0), $0.hasPrefix("-"))
+                (AppIdentity(path: String($0.drop { "-@".contains($0) })), $0.hasPrefix("-"), $0.hasPrefix("@"))
             }
             let volumes = [1, 0.5, 0.3, 0.75, 0, 0.9]
             rows.update(playing: apps.map(\.0), now: Date()) { key in
                 volumes[apps.firstIndex { $0.0.key == key }! % volumes.count]
             }
             rows.update(playing: apps.filter { !$0.1 }.map(\.0), now: Date()) { _ in 1 }
+            for app in apps where app.2 { rows.setMuted(true, for: app.0.key) }
         }
     }
 
@@ -63,13 +65,23 @@ final class Mixer: ObservableObject {
 
     func setVolume(_ volume: Double, for app: String) {
         rows.setVolume(volume, for: app)
+        // つまみを動かしたら、聞きたいということなので解除する
+        rows.setMuted(false, for: app)
         if isDemo { return }
         settings.setVolume(volume, for: app)
+        if settings.isMuted(app) { settings.setMuted(false, for: app) }
         engine.setGain(Volume.gain(at: volume), for: app)
     }
 
+    func setMuted(_ muted: Bool, for app: String) {
+        rows.setMuted(muted, for: app)
+        if isDemo { return }
+        settings.setMuted(muted, for: app)
+        engine.setGain(Volume.gain(at: settings.level(for: app)), for: app)
+    }
+
     private func playingChanged(_ playing: [AppIdentity]) {
-        rows.update(playing: playing, now: Date(), volume: settings.volume)
+        rows.update(playing: playing, now: Date(), volume: settings.volume, muted: settings.isMuted)
         scheduleExpiry()
     }
 

@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: MixerPanel!
     private var mixer: Mixer!
     private var isShowingMenu = false
+    private var settingsWindow: SettingsWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 見た目を確かめる口。音には触らず、作り物の行を並べて開く
@@ -55,6 +56,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // アイコンの位置が決まるのを待つ
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.togglePanel() }
         }
+        // メニューを押さずに設定ウィンドウを出す口。見た目を確かめるときに使う
+        if CommandLine.arguments.contains("--settings") { showSettings() }
+
+        // 更新の確認は起動時に1回だけ。見つかったときだけ画面が出る
+        if demo == nil { Updater.shared.checkQuietly() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -111,10 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func showMenu() {
         panel.close()
         let menu = NSMenu()
-        let login = NSMenuItem(title: L.launchAtLogin, action: #selector(toggleLogin), keyEquivalent: "")
-        login.target = self
-        login.state = Settings.launchesAtLogin ? .on : .off
-        menu.addItem(login)
+        menu.addItem(withTitle: L.settings, action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: L.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         // 付けたままにすると、左クリックでもメニューが出る
@@ -125,12 +128,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.menu = nil
     }
 
-    @objc private func toggleLogin() {
-        do {
-            try Settings.setLaunchesAtLogin(!Settings.launchesAtLogin)
-        } catch {
-            NSAlert(error: error).runModal()
-        }
+    @objc private func showSettings() {
+        openSettings(at: nil)
+    }
+
+    private func openSettings(at frame: NSRect?) {
+        let controller =
+            settingsWindow
+            ?? SettingsWindowController(onLanguageChange: { [weak self] in
+                // 文字列は組み立てるときに焼き込まれるので、窓ごと作り直す
+                let frame = self?.settingsWindow?.window?.frame
+                self?.settingsWindow?.close()
+                self?.settingsWindow = nil
+                self?.openSettings(at: frame)
+            })
+        settingsWindow = controller
+        controller.show(at: frame)
     }
 }
 

@@ -32,7 +32,9 @@ struct MixerView: View {
     private var list: some View {
         VStack(spacing: 14) {
             ForEach(mixer.rows.items) { row in
-                RowView(row: row) { mixer.setVolume($0, for: row.id) }
+                RowView(
+                    row: row, setVolume: { mixer.setVolume($0, for: row.id) },
+                    setMuted: { mixer.setMuted($0, for: row.id) })
             }
         }
         .padding(16)
@@ -50,6 +52,7 @@ struct MixerView: View {
 private struct RowView: View {
     let row: Row
     let setVolume: @MainActor @Sendable (Double) -> Void
+    let setMuted: @MainActor @Sendable (Bool) -> Void
 
     var body: some View {
         let name = AppAppearance.name(of: row.app)
@@ -69,11 +72,29 @@ private struct RowView: View {
                     .controlSize(.small)
                     .modifier(StandardSlider())
                     .accessibilityLabel(name)
+                    .opacity(row.isMuted ? 0.45 : 1)
             }
+            Button {
+                setMuted(!row.isMuted)
+            } label: {
+                Image(systemName: symbol)
+                    .font(.system(size: 13))
+                    // 印が変わっても、スピーカーの位置を動かさない
+                    .frame(width: 20, height: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(row.isMuted ? L.unmute(name) : L.mute(name))
+            .accessibilityLabel(row.isMuted ? L.unmute(name) : L.mute(name))
         }
         // まとめてから薄くする。そうしないと、つまみの塗りだけ濃く残る
         .compositingGroup()
         .opacity(row.isPlaying ? 1 : 0.45)
+    }
+
+    private var symbol: String {
+        if row.isMuted { return "speaker.slash.fill" }
+        return row.volume > 0 ? "speaker.wave.2.fill" : "speaker.fill"
     }
 }
 
