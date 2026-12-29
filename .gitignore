@@ -1,0 +1,5 @@
+build/
+Mixeen.app/
+dist/
+.DS_Store
+Vendor/
