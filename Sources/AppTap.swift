@@ -206,6 +206,19 @@ private let render: AudioDeviceIOProc = { _, _, input, _, output, _, client in
         guard frames > 0 else { continue }
         // 急に変えるとプツッと鳴るので、1回分の間でなだらかに移す
         let step = (to - from) / Float(frames)
+        // 左右が別々の流れになっている装置では、1本ずつに書く
+        if channels == 1, sourceChannels == 2, outputs.count > 1, outputs[1].mNumberChannels == 1,
+            let right = outputs[1].mData?.assumingMemoryBound(to: Float.self)
+        {
+            var gain = from
+            for frame in 0..<min(frames, Int(outputs[1].mDataByteSize) / MemoryLayout<Float>.size) {
+                gain += step
+                peak = max(peak, abs(samples[frame * 2]), abs(samples[frame * 2 + 1]))
+                data[frame] = samples[frame * 2] * gain
+                right[frame] = samples[frame * 2 + 1] * gain
+            }
+            continue
+        }
         // 通話中の Bluetooth イヤホンのように1チャンネルしか無ければ、左右を混ぜる
         if channels == 1, sourceChannels == 2 {
             var gain = from
