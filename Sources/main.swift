@@ -31,13 +31,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var panel: MixerPanel!
     private var mixer: Mixer!
+    private var isShowingMenu = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 見た目を確かめる口。音には触らず、作り物の行を並べて開く
         let demo = CommandLine.arguments.firstIndex(of: "--demo").map { CommandLine.arguments[($0 + 1)...] }
         mixer = Mixer(demo: demo.map(Array.init))
         panel = MixerPanel(mixer: mixer)
-        panel.onClose = { [weak self] in self?.statusItem.button?.highlight(false) }
+        panel.onClose = { [weak self] in self?.panelClosed() }
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseDown, .rightMouseDown])
         }
+        if #available(macOS 27, *) { statusItem.expandedInterfaceDelegate = self }
 
         mixer.start()
         // --open はアイコンを押さずに本物の一覧を開く口
@@ -75,11 +77,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // アイコンを押すと、先に「外を押した」として閉じている。続けて開き直さない
         guard ProcessInfo.processInfo.systemUptime - panel.closedAt > 0.2 else { return }
+        openPanel()
+        // macOS 27 でここまで来るのは、補助機能から押されたときと、起動時に自分で開くときだけ。
+        // 押している処理が終わると色が戻るので、その後に付ける
+        DispatchQueue.main.async { if self.panel.isVisible { self.statusItem.button?.highlight(true) } }
+    }
+
+    private func openPanel() {
         guard let button = statusItem.button, let screen = button.window?.screen ?? NSScreen.main else { return }
         mixer.refreshPermission()
         panel.show(below: anchor(of: button, on: screen), on: screen)
-        // 押している処理が終わると色が戻るので、その後に付ける
-        DispatchQueue.main.async { if self.panel.isVisible { button.highlight(true) } }
+    }
+
+    private func panelClosed() {
+        if #available(macOS 27, *) { statusItem.expandedInterfaceSession?.cancel() }
+        statusItem.button?.highlight(false)
     }
 
     /// アイコンの枠。メニューバーを整理するアプリに隠されていると、枠が画面の下のほうになる。
@@ -105,7 +117,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: L.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         // 付けたままにすると、左クリックでもメニューが出る
         statusItem.menu = menu
+        isShowingMenu = true
         statusItem.button?.performClick(nil)
+        isShowingMenu = false
         statusItem.menu = nil
     }
 
@@ -115,5 +129,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } catch {
             NSAlert(error: error).runModal()
         }
+    }
+}
+
+// macOS 27 からは、開閉を OS に任せる。自分で `highlight(true)` を呼んでも、離したときに消されて付け直せない
+@available(macOS 27, *)
+extension AppDelegate: @MainActor NSStatusItemExpandedInterfaceDelegate {
+    func statusItem(_ statusItem: NSStatusItem, didBegin session: NSStatusItemExpandedInterfaceSession) {
+        // メニューを出しているときにも呼ばれる
+        guard !isShowingMenu, !panel.isVisible else { return }
+        openPanel()
+    }
+
+    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
+        panel.close()
     }
 }
